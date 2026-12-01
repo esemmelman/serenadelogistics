@@ -1,49 +1,12 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Serenade Logistics</title>
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
-<script defer src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
-<script defer src="./map.js"></script>
-<style>
-*{box-sizing:border-box}
-body{margin:0;background:#f2f5f8;color:#14283b;font:16px/1.5 system-ui,sans-serif}
-header{background:#14283b;color:#fff;padding:1.35rem clamp(1rem,4vw,3rem)}
-h1,h2,p{margin:0}h1{font-size:clamp(1.65rem,4vw,2.65rem);line-height:1.15}header p{color:#cad9e6;margin-top:.4rem}
-main{padding:clamp(.75rem,2.5vw,2rem);max-width:1500px;margin:auto}
-.layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(280px,345px);gap:1rem}
-.map-panel,aside,details{background:#fff;border:1px solid #d5dfe8;border-radius:14px;overflow:hidden}
-#map{height:clamp(430px,68vh,760px);background:#dce8ec}
-.toolbar{display:flex;align-items:center;justify-content:space-between;gap:.5rem;padding:.65rem 1rem;color:#37516a}
-button{font:inherit;cursor:pointer;color:#123756}
-#reset{padding:.4rem .75rem;border:1px solid #a9bccd;border-radius:7px;background:#fff}
-aside{padding:1rem;max-height:calc(clamp(430px,68vh,760px) + 58px);overflow:auto}
-h2{font-size:1.1rem}#stops{list-style:none;padding:0;margin:.55rem 0 0}
-.stop{display:block;width:100%;text-align:left;background:transparent;border:0;border-top:1px solid #e3ebf1;padding:.68rem .45rem}
-.stop:hover,.stop[aria-pressed=true]{background:#e7f4f2}.stop strong,.stop small{display:block}.stop small{font-size:.86rem;color:#435a6f}
-button:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid #cc6a23;outline-offset:2px}
-.pin{background:#087b76;border:2px solid white;border-radius:50%;box-shadow:0 1px 5px #14283b99;color:white;text-align:center;font:bold 12px/24px system-ui}
-.pin.selected{background:#a94e1c}.leaflet-popup-content{font:15px/1.45 system-ui}.leaflet-popup-content strong{display:block;margin-bottom:.25rem}
-details{margin-top:1rem;padding:.8rem 1rem}summary{cursor:pointer;font-weight:650}details p{margin-top:.5rem}
-@media(max-width:780px){.layout{grid-template-columns:1fr}#map{height:52vh;min-height:360px}aside{max-height:380px}}
-</style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="refresh" content="0; url=https://serenadelogistics.esemmoc.chatgpt.site/serenadelogistics">
+  <title>Serenade Logistics</title>
 </head>
 <body>
-<header><h1>Serenade Logistics</h1><p>14 entries · 12 locations across Orange County</p></header>
-<main><p style="margin-bottom:1rem"><label>Open your stop file <input id="stop-file" type="file" accept=".json,application/json"></label> <span id="file-status" role="status"></span><br><a href="https://serenadelogistics.esemmoc.chatgpt.site/serenadelogistics">Get the stop file from the private map</a></p>
-<div class="layout">
-<section class="map-panel" aria-label="Serenade map">
-<div class="toolbar"><span id="hint">Select a point to see its name and address.</span><button id="reset" disabled type="button">Show all</button></div>
-<div id="map" hidden aria-label="Interactive street map"></div>
-</section>
-<aside><h2>Serenade stops</h2><ul id="stops"></ul></aside>
-</div>
-<details><summary>Cities and major roads</summary>
-<p><strong>Cities and communities</strong> · Huntington Beach, Fountain Valley, Stanton, Rossmoor, Santa Ana, Costa Mesa, Garden Grove, Seal Beach, and Mission Viejo.</p>
-<p><strong>Major roads</strong> · Beach, Harbor, Westminster, Garden Grove, Seal Beach, and Newport boulevards, plus Brookhurst Street, Edinger Avenue, Pacific Coast Highway, and Alicia, Crown Valley, and Marguerite parkways.</p>
-</details>
-</main>
+  <p><a href="https://serenadelogistics.esemmoc.chatgpt.site/serenadelogistics">Open the Serenade Logistics map</a></p>
 </body>
 </html>
