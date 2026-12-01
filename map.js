@@ -194,6 +194,7 @@ function placeStopLabels(stops, width, height) {
     [1, -1], [-1, -1], [1, 1], [-1, 1]
   ];
   const nearby = stops.map((stop, index) => {
+    const sideCandidates = [];
     const candidates = [];
     if (stop.x >= 0 && stop.x <= width && stop.y >= 0 && stop.y <= height) {
       for (let distance = markerRadius + gap; distance <= 140; distance += 8) {
@@ -203,12 +204,13 @@ function placeStopLabels(stops, width, height) {
           const box = { left, top, right: left + stop.width, bottom: top + stop.height };
           if (box.left >= gap && box.top >= gap && box.right <= width - gap &&
               box.bottom <= height - gap && !occupied.some(marker => overlaps(box, marker))) {
-            candidates.push(box);
+            const isNearSide = dy === 0 && distance <= markerRadius + gap + 16;
+            (isNearSide ? sideCandidates : candidates).push(box);
           }
         }
       }
     }
-    return { index, candidates };
+    return { index, candidates: [...sideCandidates, ...candidates] };
   });
 
   const result = stops.map(() => null);
