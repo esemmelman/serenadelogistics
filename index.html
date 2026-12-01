@@ -9,7 +9,7 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.css">
 <script defer src="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/@maplibre/maplibre-gl-leaflet@0.0.22/leaflet-maplibre-gl.js"></script>
-<script defer src="./map.js?v=cities-and-dots"></script>
+<script defer src="./map.js?v=remember-browser"></script>
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#f2f5f8;color:#14283b;font:16px/1.5 system-ui,sans-serif}
@@ -50,8 +50,10 @@ button:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid #cc
       <input id="passcode" type="password" required maxlength="72" autocomplete="current-password">
       <button type="submit">Open map</button>
     </div>
-    <p id="unlock-status" role="status" aria-live="polite"></p>
+
   </form>
+  <p id="unlock-status" role="status" aria-live="polite"></p>
+  <button id="unlock-retry" type="button" hidden>Try again</button>
 </section>
 <div id="map-content" hidden>
 <div class="layout">

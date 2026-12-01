@@ -1,24 +1,54 @@
 const form = document.querySelector("#unlock-form");
 const passcodeInput = document.querySelector("#passcode");
 const status = document.querySelector("#unlock-status");
+const retry = document.querySelector("#unlock-retry");
 const openButton = form.querySelector("button");
-const endpoint = "https://fgomaujsdblpzxhnnqrg.supabase.co/rest/v1/rpc/unlock_serenade_map";
+const rpcBase = "https://fgomaujsdblpzxhnnqrg.supabase.co/rest/v1/rpc/";
 const publishableKey = "sb_publishable_JOUqLZDnfGu_yCa6k6FVDQ_AYwpr72i";
+const storageKey = "serenade-browser-token";
+
+function rememberedToken() {
+  try {
+    return localStorage.getItem(storageKey);
+  } catch {
+    return null;
+  }
+}
+
+function rememberToken(token) {
+  try {
+    if (token) localStorage.setItem(storageKey, token);
+    else localStorage.removeItem(storageKey);
+  } catch {
+    // The map still works in browsers that block local storage.
+  }
+}
+
+async function requestMap(operation, credentials) {
+  const response = await fetch(rpcBase + operation, {
+    method: "POST",
+    headers: { apikey: publishableKey, "Content-Type": "application/json" },
+    body: JSON.stringify(credentials),
+    cache: "no-store",
+    credentials: "omit"
+  });
+  if (!response.ok) throw new Error("Map service unavailable");
+  return response.json();
+}
+
+function openMap(data) {
+  document.querySelector("#map-content").hidden = false;
+  renderMap(data.stops, data.driveTimes);
+  document.querySelector("#unlock").hidden = true;
+  document.querySelector("#reset").focus();
+}
 
 form.addEventListener("submit", async event => {
   event.preventDefault();
   openButton.disabled = true;
   status.textContent = "Checking passcode…";
   try {
-    const response = await fetch(endpoint, {
-      method: "POST",
-      headers: { apikey: publishableKey, "Content-Type": "application/json" },
-      body: JSON.stringify({ passcode: passcodeInput.value }),
-      cache: "no-store",
-      credentials: "omit"
-    });
-    if (!response.ok) throw new Error("Map service unavailable");
-    const result = await response.json();
+    const result = await requestMap("unlock_serenade_map", { passcode: passcodeInput.value });
     if (result.status !== "ok") {
       status.textContent = result.status === "limited"
         ? "Too many attempts. Try again in five minutes."
@@ -27,10 +57,8 @@ form.addEventListener("submit", async event => {
       return;
     }
     passcodeInput.value = "";
-    document.querySelector("#map-content").hidden = false;
-    renderMap(result.data.stops, result.data.driveTimes);
-    document.querySelector("#unlock").hidden = true;
-    document.querySelector("#reset").focus();
+    if (result.token) rememberToken(result.token);
+    openMap(result.data);
   } catch {
     document.querySelector("#map-content").hidden = true;
     status.textContent = "The map could not load. Try again.";
@@ -38,6 +66,31 @@ form.addEventListener("submit", async event => {
     openButton.disabled = false;
   }
 });
+
+async function restoreMap() {
+  const token = rememberedToken();
+  if (!token) return;
+
+  form.hidden = true;
+  status.textContent = "Opening the map…";
+  try {
+    const result = await requestMap("resume_serenade_map", { browser_token: token });
+    if (result.status === "ok") {
+      openMap(result.data);
+      return;
+    }
+    rememberToken(null);
+    form.hidden = false;
+    status.textContent = "";
+  } catch {
+    document.querySelector("#map-content").hidden = true;
+    status.textContent = "The map could not load.";
+    retry.hidden = false;
+  }
+}
+
+retry.addEventListener("click", () => location.reload());
+restoreMap();
 
 function renderMap(stops, driveTimes) {
   let previous = null;
