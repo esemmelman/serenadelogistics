@@ -60,7 +60,7 @@ function renderMap(stops, driveTimes) {
   if (map) {
     if (L.maplibreGL) {
       try {
-        L.maplibreGL({ style: new URL("./basemap-without-cities.json", document.baseURI).href }).addTo(map);
+        L.maplibreGL({ style: new URL("./basemap-with-cities.json", document.baseURI).href }).addTo(map);
         map.attributionControl.addAttribution(
           '<a href="https://openfreemap.org/">OpenFreeMap</a> · <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a>'
         );
@@ -96,14 +96,6 @@ function renderMap(stops, driveTimes) {
       group.marker = L.marker([first.lat, first.lon], { icon, title: names, alt: names })
         .addTo(map)
         .bindPopup(content);
-      const bubble = document.createElement("span");
-      for (const stop of group.stops) {
-        const line = document.createElement("span");
-        line.textContent = stop.bubbleName;
-        bubble.append(line);
-      }
-      bubble.className = "stop-bubble";
-      group.bubble = bubble;
       function selectStop() {
         const current = stops.indexOf(first);
         const minutes = previous === null ? null : driveTimes[previous][current] ?? 0;
@@ -171,87 +163,8 @@ function renderMap(stops, driveTimes) {
       fitAllStops();
     }
 
-    addStopLabelLayout(map, [...groupedStops.values()]);
     reset.addEventListener("click", showAll);
     map.on("resize", fitAllStops);
     showAll();
   }
-}
-
-function placeStopLabels(stops, width, height) {
-  const gap = 4;
-  const markerRadius = 16;
-  const overlaps = (a, b) =>
-    a.left < b.right + gap && a.right > b.left - gap &&
-    a.top < b.bottom + gap && a.bottom > b.top - gap;
-
-  const occupied = stops.map(({ x, y }) => ({
-    left: x - markerRadius, right: x + markerRadius,
-    top: y - markerRadius, bottom: y + markerRadius
-  }));
-  const directions = [
-    [1, 0], [-1, 0], [0, -1], [0, 1],
-    [1, -1], [-1, -1], [1, 1], [-1, 1]
-  ];
-  const nearby = stops.map((stop, index) => {
-    const sideCandidates = [];
-    const candidates = [];
-    if (stop.x >= 0 && stop.x <= width && stop.y >= 0 && stop.y <= height) {
-      for (let distance = markerRadius + gap; distance <= 140; distance += 8) {
-        for (const [dx, dy] of directions) {
-          const left = Math.round(stop.x + dx * distance - stop.width * (1 - dx) / 2);
-          const top = Math.round(stop.y + dy * distance - stop.height * (1 - dy) / 2);
-          const box = { left, top, right: left + stop.width, bottom: top + stop.height };
-          if (box.left >= gap && box.top >= gap && box.right <= width - gap &&
-              box.bottom <= height - gap && !occupied.some(marker => overlaps(box, marker))) {
-            const isNearSide = dy === 0 && distance <= markerRadius + gap + 16;
-            (isNearSide ? sideCandidates : candidates).push(box);
-          }
-        }
-      }
-    }
-    return { index, candidates: [...sideCandidates, ...candidates] };
-  });
-
-  const result = stops.map(() => null);
-  nearby.sort((a, b) => a.candidates.length - b.candidates.length);
-  for (const { index, candidates } of nearby) {
-    const box = candidates.find(candidate => !occupied.some(other => overlaps(candidate, other)));
-    if (box) {
-      occupied.push(box);
-      result[index] = box;
-    }
-  }
-  return result;
-}
-
-function addStopLabelLayout(map, groups) {
-  const layer = document.createElement("div");
-  layer.className = "stop-label-layer";
-  layer.setAttribute("aria-hidden", "true");
-  map.getContainer().append(layer);
-  for (const group of groups) layer.append(group.bubble);
-
-  let frame = null;
-  function update() {
-    frame = null;
-    const { x: width, y: height } = map.getSize();
-    const stops = groups.map(({ marker, bubble }) => {
-      const { x, y } = map.latLngToContainerPoint(marker.getLatLng());
-      return { x, y, width: bubble.offsetWidth, height: bubble.offsetHeight };
-    });
-    const positions = placeStopLabels(stops, width, height);
-    groups.forEach(({ bubble }, index) => {
-      const position = positions[index];
-      bubble.style.visibility = position ? "visible" : "hidden";
-      if (position) bubble.style.transform = "translate(" + position.left + "px," + position.top + "px)";
-    });
-  }
-
-  function scheduleUpdate() {
-    if (frame === null) frame = requestAnimationFrame(update);
-  }
-
-  map.on("move zoomend resize", scheduleUpdate);
-  scheduleUpdate();
 }
