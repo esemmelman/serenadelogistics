@@ -60,7 +60,7 @@ function renderMap(stops, driveTimes) {
   if (map) {
     if (L.maplibreGL) {
       try {
-        L.maplibreGL({ style: new URL("./basemap-with-cities.json", document.baseURI).href }).addTo(map);
+        L.maplibreGL({ style: new URL("./basemap-without-cities.json", document.baseURI).href }).addTo(map);
         map.attributionControl.addAttribution(
           '<a href="https://openfreemap.org/">OpenFreeMap</a> · <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a>'
         );
