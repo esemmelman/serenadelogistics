@@ -139,9 +139,21 @@ function renderMap(stops, driveTimes) {
       const time = document.createElement("p");
       time.setAttribute("aria-live", "polite");
       content.append(label, document.createTextNode(first.address), time);
+      const markerContent = document.createElement("div");
+      const outline = document.createElement("span");
+      outline.className = "pin-outline";
+      outline.style.setProperty("--stop-color", group.color);
+      const surnames = document.createElement("span");
+      surnames.className = "pin-names";
+      for (const stop of group.stops) {
+        const line = document.createElement("span");
+        line.textContent = stop.bubbleName;
+        surnames.append(line);
+      }
+      markerContent.append(outline, surnames);
       const icon = L.divIcon({
         className: "pin",
-        html: `<span style="--stop-color:${group.color}">${group.stops.length > 1 ? group.stops.length : ""}</span>`,
+        html: markerContent,
         iconSize: [28, 28],
         iconAnchor: [14, 14],
         popupAnchor: [0, -11]
