@@ -129,6 +129,9 @@ function renderMap(stops, driveTimes) {
     document.querySelector("#map").hidden = true;
   }
   
+  const labelMeasure = map ? document.createElement("canvas").getContext("2d") : null;
+  if (labelMeasure) labelMeasure.font = "700 12px system-ui";
+
   for (const group of groupedStops.values()) {
     const first = group.stops[0];
     const names = group.stops.map(stop => stop.label).join(" / ");
@@ -139,24 +142,22 @@ function renderMap(stops, driveTimes) {
       const time = document.createElement("p");
       time.setAttribute("aria-live", "polite");
       content.append(label, document.createTextNode(first.address), time);
-      const markerContent = document.createElement("div");
-      const outline = document.createElement("span");
-      outline.className = "pin-outline";
-      outline.style.setProperty("--stop-color", group.color);
       const surnames = document.createElement("span");
       surnames.className = "pin-names";
+      surnames.style.setProperty("--stop-color", group.color);
       for (const stop of group.stops) {
         const line = document.createElement("span");
         line.textContent = stop.bubbleName;
         surnames.append(line);
       }
-      markerContent.append(outline, surnames);
+      const diameter = stopCircleDiameter(group.stops.map(stop => stop.bubbleName), labelMeasure);
+      const radius = diameter / 2;
       const icon = L.divIcon({
         className: "pin",
-        html: markerContent,
-        iconSize: [28, 28],
-        iconAnchor: [14, 14],
-        popupAnchor: [0, -11]
+        html: surnames,
+        iconSize: [diameter, diameter],
+        iconAnchor: [radius, radius],
+        popupAnchor: [0, -radius]
       });
       group.marker = L.marker([first.lat, first.lon], { icon, title: names, alt: names })
         .addTo(map)
@@ -232,4 +233,10 @@ function renderMap(stops, driveTimes) {
     map.on("resize", fitAllStops);
     showAll();
   }
+}
+
+function stopCircleDiameter(names, measure) {
+  const width = Math.max(...names.map(name => measure ? measure.measureText(name).width : name.length * 8));
+  const height = names.length * 14;
+  return Math.max(32, 2 * Math.ceil(Math.hypot(width + 10, height + 8) / 2));
 }
