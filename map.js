@@ -130,7 +130,12 @@ function renderMap(stops, driveTimes) {
   }
   
   const labelMeasure = map ? document.createElement("canvas").getContext("2d") : null;
-  if (labelMeasure) labelMeasure.font = "700 12px system-ui";
+  function measureLabel(name, fontSize = 12) {
+    if (!labelMeasure) return name.length * fontSize * 0.67;
+    labelMeasure.font = "700 " + fontSize + "px system-ui";
+    return labelMeasure.measureText(name).width;
+  }
+  const maxCircle = stopCircleDiameter(["Rubin"], measureLabel);
 
   for (const group of groupedStops.values()) {
     const first = group.stops[0];
@@ -145,12 +150,15 @@ function renderMap(stops, driveTimes) {
       const surnames = document.createElement("span");
       surnames.className = "pin-names";
       surnames.style.setProperty("--stop-color", group.color);
-      for (const stop of group.stops) {
+      const names = group.stops.map(stop => stop.bubbleName);
+      const { diameter, lines, fontSize, lineHeight } = fitStopCircle(names, measureLabel, maxCircle);
+      surnames.style.fontSize = fontSize + "px";
+      surnames.style.lineHeight = lineHeight + "px";
+      for (const name of lines) {
         const line = document.createElement("span");
-        line.textContent = stop.bubbleName;
+        line.textContent = name;
         surnames.append(line);
       }
-      const diameter = stopCircleDiameter(group.stops.map(stop => stop.bubbleName), labelMeasure);
       const radius = diameter / 2;
       const icon = L.divIcon({
         className: "pin",
@@ -236,7 +244,44 @@ function renderMap(stops, driveTimes) {
 }
 
 function stopCircleDiameter(names, measure) {
-  const width = Math.max(...names.map(name => measure ? measure.measureText(name).width : name.length * 8));
+  const width = Math.max(...names.map(name => measure(name)));
   const height = names.length * 14;
   return Math.max(32, 2 * Math.ceil(Math.hypot(width + 10, height + 8) / 2));
+}
+
+function wrapStopName(name, maxWidth, measure) {
+  const lines = [];
+  let line = "";
+  for (const character of name) {
+    if (line && measure(line + character) > maxWidth) {
+      lines.push(line);
+      line = "";
+    }
+    line += character;
+  }
+  if (line) lines.push(line);
+  return lines;
+}
+
+function fitStopCircle(names, measure, maxCircle) {
+  const naturalSize = stopCircleDiameter(names, measure);
+  if (naturalSize <= maxCircle) {
+    return { diameter: naturalSize, lines: names, fontSize: 12, lineHeight: 14 };
+  }
+
+  const diameter = maxCircle;
+  const innerDiameter = diameter - 6;
+  for (let fontSize = 12; fontSize >= 7; fontSize--) {
+    const textWidth = text => measure(text, fontSize);
+    const lineHeight = fontSize;
+    for (let maxLines = names.length; maxLines * lineHeight < innerDiameter; maxLines++) {
+      const maxWidth = Math.sqrt(innerDiameter ** 2 - (maxLines * lineHeight) ** 2);
+      const lines = names.flatMap(name => wrapStopName(name, maxWidth, textWidth));
+      if (lines.length <= maxLines && lines.every(line => textWidth(line) <= maxWidth)) {
+        return { diameter, lines, fontSize, lineHeight };
+      }
+    }
+  }
+
+  return { diameter, lines: names, fontSize: 7, lineHeight: 7 };
 }
