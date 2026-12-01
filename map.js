@@ -56,7 +56,7 @@ function renderMap(stops, driveTimes) {
     groupedStops.get(key).stops.push(stop);
   }
   
-  const map = window.L && L.map("map", { scrollWheelZoom: false, maxZoom: 19 }).setView([33.7, -117.9], 10);
+  const map = window.L && L.map("map", { scrollWheelZoom: false, zoomSnap: 0.25, maxZoom: 19 }).setView([33.7, -117.9], 10);
   if (map) {
     if (L.maplibreGL) {
       try {
@@ -159,12 +159,25 @@ function renderMap(stops, driveTimes) {
   
   if (map) {
     const bounds = L.latLngBounds([...groupedStops.values()].map(group => group.marker.getLatLng()));
+    function fitAllStops() {
+      const width = map.getSize().x;
+      const side = Math.max(36, Math.min(110, Math.round(width * 0.17)));
+      map.fitBounds(bounds, {
+        paddingTopLeft: [side, 72],
+        paddingBottomRight: [side, 52],
+        maxZoom: 14,
+        animate: false
+      });
+    }
+
     function showAll() {
       previous = null;
       map.closePopup();
-      map.fitBounds(bounds, { padding: [32, 32], maxZoom: 14 });
+      fitAllStops();
     }
+
     reset.addEventListener("click", showAll);
+    map.on("resize", fitAllStops);
     showAll();
   }
 }
