@@ -150,8 +150,8 @@ function renderMap(stops, driveTimes) {
       const surnames = document.createElement("span");
       surnames.className = "pin-names";
       surnames.style.setProperty("--stop-color", group.color);
-      const names = group.stops.map(stop => stop.bubbleName);
-      const { diameter, lines, fontSize, lineHeight } = fitStopCircle(names, measureLabel, maxCircle);
+      const shortNames = group.stops.map(stop => stop.bubbleName);
+      const { diameter, lines, fontSize, lineHeight } = fitStopCircle(shortNames, measureLabel, maxCircle);
       surnames.style.fontSize = fontSize + "px";
       surnames.style.lineHeight = lineHeight + "px";
       for (const name of lines) {
